@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Total APIs</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="label">Categories</div><div class="value">{{ stats.categories }}</div></div>
+  <div class="stat"><div class="label">No-auth APIs</div><div class="value green">{{ stats.no_auth }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Add a public API</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="name">API name</label>
+        <input type="text" id="name" name="name" placeholder="e.g. JSONPlaceholder" required>
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <input type="text" id="category" name="category" placeholder="e.g. Development" required>
+      </div>
+      <div class="field">
+        <label for="url">API URL</label>
+        <input type="url" id="url" name="url" placeholder="https://api.example.com" required>
+      </div>
+      <div class="field">
+        <label for="docs_url">Documentation URL</label>
+        <input type="url" id="docs_url" name="docs_url" placeholder="https://docs.example.com" required>
+      </div>
+      <div class="field">
+        <label for="auth">Auth</label>
+        <select id="auth" name="auth">
+          {% for a in auth_types %}
+          <option value="{{ a }}">{{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="cors">CORS</label>
+        <select id="cors" name="cors">
+          <option value="unknown">unknown</option>
+          <option value="yes">yes</option>
+          <option value="no">no</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-top: 10px;">
+      <label for="description">Description</label>
+      <input type="text" id="description" name="description" placeholder="What does this API do?" required>
+    </div>
+    <div class="field" style="margin-top: 10px;">
+      <label><input type="checkbox" name="https" checked> Uses HTTPS</label>
+    </div>
+    <button class="btn" type="submit" style="margin-top: 12px;">Add API</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Browse the directory</h2>
+  <form method="get" action="{{ url_for('index') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="search">Search</label>
+        <input type="text" id="search" name="search" value="{{ search }}" placeholder="Search name or description">
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="all">All categories</option>
+          {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if c == category else '' }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="auth">Auth</label>
+        <select id="auth" name="auth">
+          <option value="all">All auth types</option>
+          {% for a in auth_types %}
+          <option value="{{ a }}" {{ 'selected' if a == auth else '' }}>{{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="btn secondary" type="submit" style="margin-top: 12px;">Filter</button>
+  </form>
+  {% if entries %}
+  <table style="margin-top: 16px;">
+    <thead><tr><th>API</th><th>Category</th><th>Auth</th><th>HTTPS</th><th>CORS</th><th>Links</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td><strong>{{ e.name }}</strong><br><span class="help">#{{ e.id }}</span><br>{{ e.description }}</td>
+        <td>{{ e.category }}</td>
+        <td><span class="badge {{ e.auth_badge }}">{{ e.auth }}</span></td>
+        <td>{{ 'yes' if e.https else 'no' }}</td>
+        <td>{{ e.cors }}</td>
+        <td><a href="{{ e.url }}" target="_blank" rel="noopener">API</a> &middot; <a href="{{ e.docs_url }}" target="_blank" rel="noopener">Docs</a></td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('delete', entry_id=e.id) }}">
+            <button class="btn small danger" type="submit" data-confirm="Delete '{{ e.name }}'?">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No APIs match. Add the first one above.</p>
+  {% endif %}
+</div>
+{% endblock %}
